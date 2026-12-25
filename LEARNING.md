@@ -20,3 +20,15 @@ A fixed-size std::array represents exactly two players or hands. A std::vector s
 
 ## 7. Testing and compatibility
 Test cases are written alongside code. The available GCC 6.3 toolchain does not provide standard C++17 optional, so commitment flags are used now. This repository can revisit C++17 when the supported compiler is upgraded.
+
+## 8. Strategy pattern and interfaces
+An OpponentPolicy declares what an opponent must do instead of dictating how it thinks. RandomOpponent implements that contract. SinglePlayer depends on the interface. This is an example of polymorphism, and later allows a frequency-based opponent or adaptive policy to be substituted without changing the match rules.
+
+## 9. Dependency injection
+Rather than constructing a specific opponent inside SinglePlayer, the caller supplies a policy. This lets production code choose a strategy and tests supply an observing policy that checks when decisions happen and what information the AI receives.
+
+## 10. Reproducibility
+A seeded pseudorandom generator can repeat the same sequence on the same implementation. This helps reproduce bugs and compare strategies. The CLI accepts an optional seed; random behavior is not the same as adaptive machine learning.
+
+## 11. Design ownership and vertical slices
+The project owner correctly explained separation of concerns and picked the dark-room direction, opponent silhouette, and phase timing. A plain playable prototype lets the designer verify the central game mechanic before investing in 3D animation. Early playtesting is part of engineering and game design, not a replacement for implementation.

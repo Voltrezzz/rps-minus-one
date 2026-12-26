@@ -32,3 +32,12 @@ A seeded pseudorandom generator can repeat the same sequence on the same impleme
 
 ## 11. Design ownership and vertical slices
 The project owner correctly explained separation of concerns and picked the dark-room direction, opponent silhouette, and phase timing. A plain playable prototype lets the designer verify the central game mechanic before investing in 3D animation. Early playtesting is part of engineering and game design, not a replacement for implementation.
+
+## 12. Inter-process communication (IPC) and APIs
+A C++ executable and browser cannot directly call one another in this approach. The Node server starts a native child process, sends a command as a line of text and reads a JSON response. The browser communicates through HTTP APIs. This introduces a clear integration boundary rather than duplicating game logic in JavaScript.
+
+## 13. Authoritative state and race conditions
+A timer displayed in the browser is presentation; the server controls the true deadline. Simultaneous requests may arrive in a different order. A serialized queue and a revision number ensure that only current actions are accepted, and that a timer cannot overwrite a later phase. This is groundwork for multiplayer, though the local prototype is not a production network security boundary.
+
+## 14. Testing at boundaries
+A browser integration includes more than unit tests. The new tests exercise actual C++ process I/O and the HTTP handler using an in-memory request. A real socket test also exists but was blocked by the environment. This is not evidence that the rendered controls are correct; manual browser playtesting is still required.

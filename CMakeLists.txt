@@ -8,6 +8,9 @@ target_compile_features(minusone_engine PUBLIC cxx_std_14)
 add_executable(minusone_cli src/cli.cpp)
 target_link_libraries(minusone_cli PRIVATE minusone_engine)
 
+add_executable(minusone_bridge src/bridge.cpp)
+target_link_libraries(minusone_bridge PRIVATE minusone_engine)
+
 include(CTest)
 if(BUILD_TESTING)
     foreach(test IN ITEMS game_rules match opponent)
@@ -16,3 +19,4 @@ if(BUILD_TESTING)
         add_test(NAME ${test} COMMAND ${test}_test)
     endforeach()
 endif()
+

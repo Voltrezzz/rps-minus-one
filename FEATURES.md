@@ -13,5 +13,13 @@
 | Opponent policy | Interface for replaceable opponent strategies | Controller tests with observing policy |
 | Random AI baseline | Uniform gesture and hand choices with explicit seed | 6,000 sampled gestures and 3,000 withdrawals |
 | Single-player loop | Controller plus playable CLI harness | Scripted full match and invalid input smoke tests |
+| Web bridge | Persistent native C++ process and JSON state | Native command smoke test |
+| Local API | Node server and serialized request handler | Socket-free request-handler test |
+| Countdown | Server-owned monotonic deadlines and timeout scheduling | Automated shortened-deadline test |
+| Duplicate/stale action guard | State revision and serialized command queue | Concurrent and expired action tests |
+| Browser controls | Menu, selecting and withdrawal controls, scoreboard/results | Syntax and static asset checks; rendered interaction unverified |
 
-No actual 3D interface, countdown scheduling, persistent data, adaptive learning, online multiplayer or cross-strategy performance benchmark exists yet. The original CLI remains unchanged; the new development CLI uses the new engine.
+As of the browser checkpoint, 3D graphics, adaptive learning, persistent profile and online multiplayer remain planned. Actual HTTP socket and browser interaction still require a local playtest.
+
+
+

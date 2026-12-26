@@ -1,33 +1,32 @@
 # Progress
 
-## Current checkpoint - Single-player baseline
+## Current checkpoint - Browser vertical slice
 
 ### Completed
-- Original CLI preserved apart from the new engine.
-- Confirmed game requirements, first-to-five scoring, draw behavior, 10-second selection / 5-second withdrawal countdown design, randomized timeouts, and local AI memory goal.
-- Cinematic original dark-room visual direction, realistic table, seated silhouette and visible hands confirmed.
-- Typed gesture rules, match state machine, protected pending decisions, round history and caller-invoked timeout fallback.
-- Interchangeable OpponentPolicy interface and seedable RandomOpponent.
-- SinglePlayer controller commits the AI pair before the human chooses, then commits AI withdrawal after both pairs become legitimately visible and before the human withdrawal.
-- Interactive CLI harness with input validation, quit support, reproducible seed option and full match loop.
-- Windows playtest launcher and product/playtest documentation.
+- Original CLI retained; new engine has independent gesture rules, match state, scores, completed round history and timeout fallback.
+- Confirmed first-to-five scoring, draws, 10-second selection, 5-second withdrawal, original dark-room direction and local memory goal.
+- Interchangeable strategy interface, fair seeded random opponent, single-player controller and CLI harness.
+- Added native C++ bridge with one-line JSON state output. It reveals only completed/legitimate decisions.
+- Added local dependency-free Node HTTP server and persistent native-process adapter.
+- Server-owned monotonic deadlines with scheduled random fallback; serialized actions and revision checks prevent stale/duplicate decisions.
+- Browser menu, two-hand controls, reveal/withdraw phase, scoreboard, round result and match completion flow, responsive styling.
+- Development launcher and updated playtest guide.
 
 ### Actual verification
-- Local compiler: MinGW GCC 6.3.0, C++14, -Wall, -Wextra and -Wpedantic.
-- 27 game-rule checks passed.
-- 83 match-state checks passed.
-- 9,025 opponent/controller assertions passed, including repeated seeded random checks and visibility/ordering tests.
-- Random baseline sample, seed 64: 6,000 gestures (1,959 Rock; 2,008 Paper; 2,033 Scissors); 1,501 left withdrawals in 3,000. A sanity sample, not proof of balance.
-- CLI smoke test rejected malformed selection and withdrawal, played one round, then quit cleanly.
-- Complete seed-42 scripted CLI match ended after 11 rounds with score 1-5. Invalid seed rejected.
-- The original C++17 optional-based build was incompatible with installed GCC; the core uses C++14.
-- CMake definition updated but not run locally; CMake is unavailable.
+- Previous verified native tests: 27 game-rule, 83 match-state and 9,025 opponent/controller assertions passed with GCC 6.3.0/C++14.
+- New native bridge compiled with -Wall -Wextra -Wpedantic and its state, start, select, withdraw, next, timeout and reset commands were manually exercised.
+- Node syntax checks passed for its server, engine, session and browser JS.
+- Socket-free integration test passed using actual native C++ process and actual HTTP request handler with in-memory request/response objects.
+- The test verified valid/invalid actions, private selections, duplicate/revision rejection, static-asset routing, origin/content-type checks, two automatic deadlines without polling and a full seeded 11-round match. Test deadlines are deliberately shortened; production defaults are 10s/5s.
+- Server startup printed the local URL.
+- Real HTTP integration test attempted: localhost TCP connection rejected with EACCES by the execution environment. Actual network transport and browser rendering/interaction remain unverified.
+- CMake definitions updated; CMake still unavailable locally.
 
 ### Pending
-- Actual clock scheduling and browser-facing integration.
-- Frontend, 3D scene and accessible controls.
-- Persistent local profile and adaptive algorithms.
-- Analysis screens, fair multiplayer authority, modern compiler/CI and deployment.
+- User playtest of the browser prototype; fix any control or UI issues.
+- Original 3D scene and performance-aware animations.
+- Adaptive opponent and persistent local profile.
+- Analytics, multiplayer authority, CI and deployment.
 
 ### Next action
-Build a browser vertical slice using the verified engine, two-phase countdowns, scoreboard and clear controls. Keep the initial scene simple until the gameplay flow is verified.
+Playtest the browser vertical slice, then implement the original cinematic table environment and responsive game presentation without modifying the C++ core.

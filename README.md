@@ -1,66 +1,35 @@
-# 🎮 RPS Minus One
+# MinusOne - Adaptive Game Theory Engine
 
-A twisted Rock-Paper-Scissors inspired by **Squid Game Season 2** — where **draws don’t save you**, and every round feels like a risk. Made from scratch with instinct, not tutorials.
+A strategic, two-hand rock-paper-scissors game. Each player selects two gestures, both reveal their choices, then each independently withdraws one hand. The surviving gestures determine the round. First to five points wins; draws award no points.
 
----
+The new implementation is being engineered incrementally, with the C++ game logic separate from presentation and opponent policies. The original CLI in main.cpp remains available as a legacy prototype with different win-streak scoring.
 
-## 🕹️ Gameplay
+## Play the development browser prototype
 
-- You and the computer both get **two hands** (R, P, S).
-- Computer reveals its hands first.
-- You pick either Hand 1 or Hand 2.
-- Computer randomly picks one of its own.
-- If you win ➜ score +1.  
-  If you lose ➜ score resets to **0**.  
-  If draw ➜ survive, but with tension.
+Requirements: Node.js and a C++14-compatible g++ compiler on PATH. On Windows, run:
 
-> Final score shown when you quit.
+    Play-Web.cmd
 
----
+Wait for the local URL printed in the terminal, then open http://127.0.0.1:8788 in your browser. Press Ctrl+C in the terminal to stop the server. No npm packages or external assets are required.
 
-## 🎯 Features
+The browser prototype includes a menu, single player against a random opponent, 10-second gesture selection, 5-second withdrawal, server-triggered random timeout choices, scoreboard, round results and an end-of-match screen. It is not yet the final 3D game.
 
-- Dual-hand selection mechanic  
-- Inspired by **Squid Game’s “Minus One”** round  
-- Win streak = tension  
-- Draws allowed (but unpredictable)  
-- Clean CLI interface with minimal STL  
-- Fully written in C++ (no copy-paste nonsense)
-  
----
+See [the browser prototype guide](docs/WEB-PROTOTYPE.md), [requirements](docs/REQUIREMENTS.md), [design brief](docs/DESIGN.md) and [progress](PROGRESS.md).
 
-## ⚙️ Sample Output
+## Run the CLI playtest
 
-ROCK PAPER SCISSORS MINUS ONE
-*****************************
+    Play-Prototype.cmd
 
-Your Choices Are: r, p
-Computer Choices Are: p, s
+Or pass --seed 42 to repeat an opponent sequence on the same toolchain.
 
-Choose which hand to play (1 or 2): 1
-You chose: r
-Computer chose: s
-You Win!
+## Tests
 
-Score: 1 
+After compiling the native bridge, run the socket-free integration test:
 
----
+    node --test web/session.test.mjs
 
-## 🤔 Why I Made This
+Run the real HTTP integration test separately in an environment that permits local sockets:
 
-While most people build RPS by copying books or tutorials, I built this from scratch based on instinct — to explore tension-based game logic and make a Command Line Interface game that's actually fun.
-Inspired by Squid Game’s psychological twists.
+    node --test web/server.test.mjs
 
----
-
-## 💡 Credit
-
-Made by a 17 y/o SDE aspirant who doesn’t copy paste book exercises. Built on pure idea.
-
----
-
-## 🛠️ Build & Run
-
-```bash
-g++ main.cpp -o rps-minus-one
-./rps-minus-one
+CMake definitions exist for the native engine, CLI, bridge and C++ test targets. See [progress](PROGRESS.md) for actually verified behavior and limitations.

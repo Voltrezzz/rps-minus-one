@@ -44,7 +44,7 @@ test('real child process, HTTP handler, server deadlines and complete match with
     const html = await dispatch('/');
     assert.equal(html.status, 200);
     assert.match(html.contents, /MINUS/);
-    for (const url of ['/app.js', '/style.css']) assert.equal((await dispatch(url)).status, 200);
+    for (const url of ['/app.js', '/style.css', '/room.js']) assert.equal((await dispatch(url)).status, 200);
     assert.equal((await api('/api/state')).state, null);
     let s = await api('/api/start', {});
     assert.equal(s.state.phase, 'selecting');
@@ -101,3 +101,4 @@ test('real child process, HTTP handler, server deadlines and complete match with
     session.close();
   }
 });
+

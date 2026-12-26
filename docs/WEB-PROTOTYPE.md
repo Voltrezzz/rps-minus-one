@@ -1,4 +1,4 @@
-# Browser vertical slice - developer and playtest guide
+# Browser vertical slice — developer and playtest guide
 
 ## Architecture
 
@@ -29,7 +29,8 @@ If a deadline expires before a player commits, the engine selects a valid random
 
 ## Engineering limitations
 
-- No actual 3D models, animation, sound, adaptive opponent, persistence or multiplayer yet.
+- The scene uses projected 3D geometry with stylized materials. Persistent profiles and multiplayer remain planned.
 - Local-only prototype, single shared match. It is not authenticated and must not be exposed publicly.
 - The browser sends revision numbers with actions. An expired or duplicated action cannot overwrite the next game phase.
-- API handlers and real C++ process have been tested directly; the environment denied loopback TCP connections during the real HTTP test, so rendered browser interaction and socket transport still need an ordinary local playtest.
+- The browser was playtested on desktop and at a portrait viewport. The local server supports one shared match.
+

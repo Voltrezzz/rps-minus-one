@@ -105,3 +105,67 @@ progress::-moz-progress-bar { background:var(--accent); }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { transition:none !important; }
 }
+
+/* Camera and HUD share the viewport. Keep the action area clear. */
+#room {position:absolute;top:0;left:0;width:100%;height:100dvh;pointer-events:none}
+body {background:#070a0e;--accent:#f0bd77;--muted:#c0bdb7}
+.topbar,.shell {position:relative;max-width:none;border:0}
+.topbar {padding:20px 4vw}
+.shell {padding:0}
+.menu {background:linear-gradient(90deg,#030609ec,transparent 62%);border:0;display:flex;align-items:center;min-height:calc(100dvh - 66px)}
+.menu-copy {padding:5vw 7vw}
+.menu h1 {font:normal clamp(64px,7vw,120px)/.87 Georgia;letter-spacing:-.055em;margin-bottom:28px}
+.menu .description {max-width:270px;color:#eee6d9;text-shadow:0 1px 5px black}
+.menu-actions .button {text-align:left;letter-spacing:.04em}
+.menu-actions .primary::after {content:'→';float:right}
+.playing .topbar {display:none}
+.playing #room {height:calc(100dvh - 132px);min-height:380px}
+.game {display:flex;flex-direction:column;justify-content:flex-end;min-height:max(100dvh,550px);background:none;border:none}
+.scorebar {position:absolute;top:0;width:100%;padding:18px 5vw;background:linear-gradient(#0009,transparent);border:none}
+.round-info {padding-top:4px;text-shadow:0 1px 4px black}
+.score-side span,.round-info {color:white}
+.table {background:none;border:0;padding:0;display:contents}
+.table-divider,.player-label,.hand-card small {display:none}
+.player-area {position:absolute;top:calc(max(100dvh - 132px,380px)*.54);left:50%;transform:translateX(-50%)}
+.player-area:last-child {top:calc(max(100dvh - 132px,380px)*.8)}
+.card-row {gap:0;justify-content:space-between;width:min(65vw,calc(max(100dvh - 132px,380px)*.52))}
+#own-pair {width:min(90vw,calc(max(100dvh - 132px,380px)*.63))}
+.hand-card,.hand-card.hidden-hand {min-width:72px;min-height:0;padding:5px 10px;border:1px solid #ffd9a14a;background:#06080bda;color:#ffdeb2}
+.hand-card strong {font-size:14px}
+.hand-card.withdrawn {opacity:.69}
+.stage,.controls,.result {background:#080b10e8;width:min(850px,100%);margin:0 auto;border:0}
+.stage {padding:9px;gap:2px}
+.stage h2 {font:normal 23px Georgia}
+.stage p {display:none}
+.controls {padding:6px 14px 12px;gap:8px}
+.selector {padding:0;border:none;background:none;gap:6px;text-align:center}
+.gesture,.button {min-height:40px;padding:10px 6px}
+.gesture {background:#171b20;border-color:#393a39}
+.result {padding:16px;gap:7px}
+@media(max-width:700px){
+  .selector-grid {grid-template-columns:1fr 1fr;gap:10px}
+  .gesture-options {gap:2px}
+  .gesture {font-size:clamp(10px,3vw,14px);padding:8px 0}
+  .menu {align-items:flex-end;background:linear-gradient(transparent 25%,#06080bea 73%)}
+  .menu-copy {align-items:center;width:100%;text-align:center;padding-bottom:6vh}
+  .menu h1 {font-size:48px;margin-bottom:12px}
+  .menu h1 span {display:inline}
+  .menu .description {font-size:14px;margin-bottom:15px}
+  .scorebar {padding:10px}
+  .hand-card,.hand-card.hidden-hand {min-width:58px;padding:3px}
+}
+.player-area {top:var(--ai-y)}
+.player-area:last-child {top:var(--own-y)}
+.card-row,#own-pair {width:var(--ai-gap);position:relative}
+#own-pair {width:var(--own-gap)}
+.hand-card {position:absolute;transform:translateX(-50%);left:0}
+.hand-card:last-child {left:100%}
+.round-info {background:#0b0d10b8;padding:5px 12px;justify-self:center;border-radius:4px}
+@media(max-height:650px) {
+  .playing #room {height:calc(100dvh - 196px);min-height:330px}
+  .game {min-height:max(100dvh,530px)}
+  .scorebar {padding:6px 3vw}
+  .round-info {font-size:10px;line-height:1.2}
+  .hand-card,.hand-card.hidden-hand {padding:2px 5px;min-width:52px}
+  .hand-card strong {font-size:12px}
+}

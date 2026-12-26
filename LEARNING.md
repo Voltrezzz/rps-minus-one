@@ -41,3 +41,6 @@ A timer displayed in the browser is presentation; the server controls the true d
 
 ## 14. Testing at boundaries
 A browser integration includes more than unit tests. The new tests exercise actual C++ process I/O and the HTTP handler using an in-memory request. A real socket test also exists but was blocked by the environment. This is not evidence that the rendered controls are correct; manual browser playtesting is still required.
+
+## 15. Perspective and game state
+A point projects to a horizontal offset of focal length times X divided by depth. That is why the same hand looks smaller across the table. The labels use the same projection as the wrists to stay aligned on portrait screens. The renderer only reads revealed pairs and completed results. A dropped animation frame cannot change the score or decide a timeout.

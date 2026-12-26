@@ -17,9 +17,5 @@
 | Local API | Node server and serialized request handler | Socket-free request-handler test |
 | Countdown | Server-owned monotonic deadlines and timeout scheduling | Automated shortened-deadline test |
 | Duplicate/stale action guard | State revision and serialized command queue | Concurrent and expired action tests |
-| Browser controls | Menu, selecting and withdrawal controls, scoreboard/results | Syntax and static asset checks; rendered interaction unverified |
-
-As of the browser checkpoint, 3D graphics, adaptive learning, persistent profile and online multiplayer remain planned. Actual HTTP socket and browser interaction still require a local playtest.
-
-
-
+| Browser controls | Menu, selecting and withdrawal controls, scoreboard/results | Desktop and simulated portrait browser rounds |
+| Cinematic room | Projected 3D geometry, procedural wood, animated hands and reduced motion support | Live browser playtest |

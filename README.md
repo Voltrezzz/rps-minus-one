@@ -1,4 +1,4 @@
-# MinusOne - Adaptive Game Theory Engine
+# MinusOne — Adaptive Game Theory Engine
 
 A strategic, two-hand rock-paper-scissors game. Each player selects two gestures, both reveal their choices, then each independently withdraws one hand. The surviving gestures determine the round. First to five points wins; draws award no points.
 
@@ -12,7 +12,7 @@ Requirements: Node.js and a C++14-compatible g++ compiler on PATH. On Windows, r
 
 Wait for the local URL printed in the terminal, then open http://127.0.0.1:8788 in your browser. Press Ctrl+C in the terminal to stop the server. No npm packages or external assets are required.
 
-The browser prototype includes a menu, single player against a random opponent, 10-second gesture selection, 5-second withdrawal, server-triggered random timeout choices, scoreboard, round results and an end-of-match screen. It is not yet the final 3D game.
+The browser prototype includes a menu, single player against a random opponent, 10-second gesture selection, 5-second withdrawal, server-triggered random timeout choices, scoreboard, round results and an end-of-match screen. The room uses a custom perspective renderer with animated hands and a hooded opponent.
 
 See [the browser prototype guide](docs/WEB-PROTOTYPE.md), [requirements](docs/REQUIREMENTS.md), [design brief](docs/DESIGN.md) and [progress](PROGRESS.md).
 
@@ -33,3 +33,4 @@ Run the real HTTP integration test separately in an environment that permits loc
     node --test web/server.test.mjs
 
 CMake definitions exist for the native engine, CLI, bridge and C++ test targets. See [progress](PROGRESS.md) for actually verified behavior and limitations.
+

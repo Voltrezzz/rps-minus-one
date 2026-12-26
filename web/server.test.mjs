@@ -24,7 +24,7 @@ test('browser API, simultaneous commitments, countdowns, stale actions and full 
     const html = await fetch(base + '/');
     assert.equal(html.status, 200);
     assert.match(await html.text(), /MINUS/);
-    for (const asset of ['/app.js', '/style.css']) {
+    for (const asset of ['/app.js', '/style.css', '/room.js']) {
       assert.equal((await fetch(base + asset)).status, 200);
     }
 
@@ -98,3 +98,4 @@ test('browser API, simultaneous commitments, countdowns, stale actions and full 
     await new Promise(resolve => server.close(resolve));
   }
 });
+

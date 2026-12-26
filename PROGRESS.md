@@ -1,32 +1,13 @@
 # Progress
 
-## Current checkpoint - Browser vertical slice
+## Cinematic room
+The browser now draws a first-person room, hooded opponent and four articulated hands. The C++ engine and timers are unchanged. The new renderer uses procedural geometry projected onto Canvas 2D. It has a fixed viewpoint with subtle pointer parallax. Lighting is stylized and the table texture is generated locally.
 
-### Completed
-- Original CLI retained; new engine has independent gesture rules, match state, scores, completed round history and timeout fallback.
-- Confirmed first-to-five scoring, draws, 10-second selection, 5-second withdrawal, original dark-room direction and local memory goal.
-- Interchangeable strategy interface, fair seeded random opponent, single-player controller and CLI harness.
-- Added native C++ bridge with one-line JSON state output. It reveals only completed/legitimate decisions.
-- Added local dependency-free Node HTTP server and persistent native-process adapter.
-- Server-owned monotonic deadlines with scheduled random fallback; serialized actions and revision checks prevent stale/duplicate decisions.
-- Browser menu, two-hand controls, reveal/withdraw phase, scoreboard, round result and match completion flow, responsive styling.
-- Development launcher and updated playtest guide.
+## Verification
+- Browser playtest on desktop and 390 x 844 portrait layout. Checked selection, hidden choices, reveal, withdrawal timeout, manual withdrawal, scoring and next round. Paper beat Rock to tie the score at 1-1.
+- Fixed drifting labels on phones and folded the opponent arm behind the table on withdrawal.
+- The in-memory HTTP handler test passed with the native process, automatic timeouts, scene asset and 11-round match. The prior Node socket test was blocked by local policy. Live browser access worked.
+- No performance benchmark or physical phone test yet.
 
-### Actual verification
-- Previous verified native tests: 27 game-rule, 83 match-state and 9,025 opponent/controller assertions passed with GCC 6.3.0/C++14.
-- New native bridge compiled with -Wall -Wextra -Wpedantic and its state, start, select, withdraw, next, timeout and reset commands were manually exercised.
-- Node syntax checks passed for its server, engine, session and browser JS.
-- Socket-free integration test passed using actual native C++ process and actual HTTP request handler with in-memory request/response objects.
-- The test verified valid/invalid actions, private selections, duplicate/revision rejection, static-asset routing, origin/content-type checks, two automatic deadlines without polling and a full seeded 11-round match. Test deadlines are deliberately shortened; production defaults are 10s/5s.
-- Server startup printed the local URL.
-- Real HTTP integration test attempted: localhost TCP connection rejected with EACCES by the execution environment. Actual network transport and browser rendering/interaction remain unverified.
-- CMake definitions updated; CMake still unavailable locally.
-
-### Pending
-- User playtest of the browser prototype; fix any control or UI issues.
-- Original 3D scene and performance-aware animations.
-- Adaptive opponent and persistent local profile.
-- Analytics, multiplayer authority, CI and deployment.
-
-### Next action
-Playtest the browser vertical slice, then implement the original cinematic table environment and responsive game presentation without modifying the C++ core.
+## Next
+Playtest gesture readability and timing. Then add the local adaptive profile and compare its predictions with the random baseline.

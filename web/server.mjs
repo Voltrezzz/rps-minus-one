@@ -11,6 +11,7 @@ const engineDefault = fileURLToPath(new URL(
 ));
 
 const assets = {
+  '/room.js': ['room.js', 'text/javascript; charset=utf-8'],
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/style.css': ['style.css', 'text/css; charset=utf-8']
@@ -106,4 +107,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   process.on('SIGINT', () => server.close());
   process.on('SIGTERM', () => server.close());
 }
+
 

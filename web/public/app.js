@@ -1,3 +1,4 @@
+import { showRoom } from './room.js';
 const app = document.querySelector('#app');
 const connection = document.querySelector('#connection');
 const notice = document.querySelector('#notice');
@@ -10,7 +11,7 @@ const titleCase = text => text ? text[0].toUpperCase() + text.slice(1) : 'Choose
 
 function handCard(value, hand, className = '') {
   return '<div class="hand-card ' + className + '"><small>' + hand +
-    ' hand</small><strong>' + (value ? titleCase(value) : '-') + '</strong></div>';
+    ' hand</small><strong>' + (value ? titleCase(value) : '—') + '</strong></div>';
 }
 function pairMarkup(pair, side, result) {
   return ['left', 'right'].map((hand, i) => handCard(
@@ -23,11 +24,8 @@ function menu() {
     '<h1>MINUS<span>ONE</span></h1>' +
     '<p class="description">Two hands. One decision. Pick two gestures, then withdraw one. First to five wins.</p>' +
     '<div class="menu-actions"><button class="button primary" data-action="start">Single player</button>' +
-    '<button class="button secondary" disabled>Multiplayer � planned</button></div></div>' +
-    '<div class="menu-art" aria-hidden="true"><div class="preview-pairs">' +
-    '<div><p class="preview-label">Opponent</p><div class="card-row">' + pairMarkup(null, 1, null) + '</div></div>' +
-    '<div><p class="preview-label">You</p><div class="card-row">' +
-    handCard('rock', 'left') + handCard('paper', 'right') + '</div></div></div></div></section>';
+    '<button class="button secondary" disabled>Multiplayer · planned</button></div></div>' +
+    '</section>';
 }
 
 function selectionControls() {
@@ -43,7 +41,7 @@ function withdrawalControls(state) {
   return '<div class="controls"><div class="withdraw-options">' +
     ['left', 'right'].map((hand, i) =>
       '<button class="button" data-action="withdraw" data-hand="' + hand + '">Withdraw ' +
-      titleCase(hand) + ' � ' + titleCase(state.pairs[0][i]) + '</button>').join('') + '</div></div>';
+      titleCase(hand) + ' · ' + titleCase(state.pairs[0][i]) + '</button>').join('') + '</div></div>';
 }
 function resultControls(state) {
   const outcome = state.result.outcome;
@@ -51,9 +49,9 @@ function resultControls(state) {
   const title = complete ? (state.score.you === 5 ? 'Match won' : 'Match lost') :
     outcome === 'win' ? 'Round won' : outcome === 'loss' ? 'Round lost' : 'Draw';
   const style = complete ? (state.score.you === 5 ? 'win' : 'loss') : outcome;
-  const detail = complete ? state.roundsPlayed + ' rounds � ' + state.draws + ' draws' :
+  const detail = complete ? state.roundsPlayed + ' rounds · ' + state.draws + ' draws' :
     titleCase(state.result.remaining[0]) + ' vs ' + titleCase(state.result.remaining[1]) +
-      (outcome === 'draw' ? ' � No points awarded' : '');
+      (outcome === 'draw' ? ' · No points awarded' : '');
   return '<div class="result"><h2 class="' + style + '">' + title + '</h2><p>' + detail +
     '</p><div class="result-actions">' +
     (complete ? '<button class="button primary" data-action="start">Play again</button>' +
@@ -66,7 +64,7 @@ function game(state) {
   const withdrawing = state.phase === 'withdrawing';
   const timed = selecting || withdrawing;
   const phaseTitle = selecting ? 'Choose both gestures' : withdrawing ? 'Withdraw one hand' : 'Round result';
-  const detail = selecting ? 'The opponent's choices remain hidden until you lock yours.' :
+  const detail = selecting ? 'Lock both hands before time runs out.' :
     withdrawing ? 'Both pairs are revealed. Choose which hand to discard.' : '';
   const ownPair = selecting ? [choices.left, choices.right] : state.pairs?.[0];
   return '<section class="game"><div class="scorebar">' +
@@ -75,7 +73,7 @@ function game(state) {
     '<div class="score-side opponent"><b class="score-value">' + state.score.opponent + '</b><span>Opponent</span></div></div>' +
     (timed ? '<div class="stage"><h2>' + phaseTitle + '</h2><p>' + detail +
       '</p><div class="timer"><progress id="time-bar" max="100" value="100" aria-label="Time remaining"></progress>' +
-      '<strong id="time-text">-</strong></div></div>' : '') +
+      '<strong id="time-text">—</strong></div></div>' : '') +
     '<div class="table"><div class="player-area"><p class="player-label">Opponent</p><div class="card-row">' +
     pairMarkup(state.pairs?.[1], 1, state.result) + '</div></div><div class="table-divider"></div>' +
     '<div class="player-area"><p class="player-label">You</p><div class="card-row" id="own-pair">' +
@@ -83,7 +81,7 @@ function game(state) {
     (selecting ? selectionControls() : withdrawing ? withdrawalControls(state) : resultControls(state)) + '</section>';
 }
 
-function updateSelection() {
+function updateSelection() { showRoom(snapshot.state, choices);
   document.querySelectorAll('[data-pick]').forEach(button => {
     button.setAttribute('aria-pressed', String(choices[button.dataset.hand] === button.dataset.pick));
     button.disabled = busy;
@@ -116,6 +114,7 @@ function accept(next) {
   connection.className = 'connection online';
   if (changed) {
     choices = { left: null, right: null };
+    document.body.classList.toggle('playing', Boolean(next.state)); showRoom(next.state,choices);
     app.innerHTML = next.state ? game(next.state) : menu();
     setBusy(busy);
   }
@@ -172,3 +171,4 @@ app.addEventListener('click', async event => {
 });
 
 poll();
+

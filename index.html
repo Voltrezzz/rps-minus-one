@@ -93,7 +93,14 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
-	</head>
+	
+<style>
+#status {background: radial-gradient(ellipse at 50% 43%, #231b14, #080908 63%); color:#e5d4b9}
+#status::before {content:"MINUS ONE";font:bold clamp(2rem,7vw,6rem) Georgia,serif;letter-spacing:.13em}
+#status::after {content:"TWO HANDS. ONE CHOICE. IT REMEMBERS.";font:clamp(9px,1vw,14px) monospace;letter-spacing:.15em;color:#bd9473;margin:1rem 0}
+#status-progress {accent-color:#be5738;width:min(68vw,370px);height:5px;bottom:26%}
+</style>
+</head>
 	<body>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
@@ -109,9 +116,32 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="index.js"></script>
+		
+<script id="minus-loader">
+(() => {
+    if (!window.DecompressionStream) return;
+    const original = window.fetch.bind(window);
+    const side = new URL("index.side.wasm", document.baseURI);
+    // Download while Godot fetches its pack and initializes the main module.
+    const transfer = original("engine-bfc32c1e4117.bin").catch(() => null);
+    window.fetch = async (input, options) => {
+        const url = new URL(input instanceof Request ? input.url : input, document.baseURI);
+        if (url.origin === side.origin && url.pathname === side.pathname) {
+            const response = await transfer;
+            if (response?.ok && !response.bodyUsed) {
+                const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
+                return new Response(stream, {headers: {
+                    "Content-Type": "application/wasm", "Content-Length": "44078870"
+                }});
+            }
+        }
+        return original(input, options);
+    };
+})();
+</script>
+<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":14480140,"index.wasm":1508095},"focusCanvas":true,"gdextensionLibs":["libminusone.web.template_release.wasm32.nothreads.wasm"],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":14782128,"index.wasm":1508095},"focusCanvas":true,"gdextensionLibs":["libminusone.web.template_release.wasm32.nothreads.wasm"],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

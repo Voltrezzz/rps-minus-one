@@ -3,6 +3,8 @@
 #include "game_rules.hpp"
 
 #include <array>
+#include <cstddef>
+#include <cstdint>
 #include <random>
 #include <vector>
 
@@ -10,10 +12,11 @@ namespace minusone {
 
 enum class Player : std::uint8_t { One, Two };
 enum class Phase : std::uint8_t { Selecting, Withdrawing, RoundResolved, MatchComplete };
+enum class MatchMode : std::uint8_t { Standard, Quick, Endless, Roulette };
 
 struct Score {
-    unsigned playerOne = 0;
-    unsigned playerTwo = 0;
+    std::uint64_t playerOne = 0;
+    std::uint64_t playerTwo = 0;
 };
 
 struct RoundRecord {
@@ -27,9 +30,17 @@ struct RoundRecord {
 class Match {
 public:
     static constexpr unsigned winningScore = 5;
+    static constexpr std::size_t endlessHistoryLimit = 128;
 
+    explicit Match(MatchMode mode = MatchMode::Standard) : mode_(mode) {}
+
+    MatchMode mode() const noexcept { return mode_; }
+    // A zero target means no score can end the match.
+    unsigned target() const noexcept;
     Phase phase() const noexcept { return phase_; }
     Score score() const noexcept { return score_; }
+    std::uint64_t roundsPlayed() const noexcept { return roundsPlayed_; }
+    // Only endless play evicts older records. Use roundsPlayed() for totals.
     const std::vector<RoundRecord>& history() const noexcept { return history_; }
 
     // Actions are accepted only in their current phase, once per player.
@@ -51,8 +62,10 @@ private:
     }
     void resolveRound();
 
+    MatchMode mode_;
     Phase phase_ = Phase::Selecting;
     Score score_{};
+    std::uint64_t roundsPlayed_ = 0;
     std::array<HandPair, 2> pairs_{};
     std::array<bool, 2> pairCommitted_{};
     std::array<Hand, 2> withdrawals_{};

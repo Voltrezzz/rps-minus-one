@@ -2,6 +2,16 @@
 
 namespace minusone {
 
+unsigned Match::target() const noexcept {
+    switch (mode_) {
+        case MatchMode::Standard: return winningScore;
+        case MatchMode::Quick: return 3;
+        case MatchMode::Roulette:
+        case MatchMode::Endless: return 0;
+    }
+    return winningScore;
+}
+
 bool Match::submitPair(Player player, HandPair pair) {
     if (phase_ != Phase::Selecting || pairCommitted_[index(player)]) {
         return false;
@@ -79,10 +89,15 @@ void Match::resolveRound() {
         ++updated.playerTwo;
     }
 
-    // Commit a completed immutable record before exposing its score.
+    // Preserve the chronological vector consumed by opponent policies.
+    if (target() == 0 && history_.size() == endlessHistoryLimit) {
+        history_.erase(history_.begin());
+    }
     history_.push_back({pairs, removed, remaining, outcome, updated});
+    ++roundsPlayed_;
     score_ = updated;
-    phase_ = (score_.playerOne == winningScore || score_.playerTwo == winningScore)
+    const auto goal = target();
+    phase_ = goal != 0 && (score_.playerOne == goal || score_.playerTwo == goal)
         ? Phase::MatchComplete
         : Phase::RoundResolved;
 }

@@ -9,6 +9,9 @@ namespace minusone {
 class OpponentPolicy {
 public:
     virtual ~OpponentPolicy() = default;
+    // Called only once both withdrawals are public. Automatic choices are
+    // marked independently so a timeout never becomes a learned preference.
+    virtual void observe(const RoundRecord&, bool /*autoPair*/, bool /*autoSide*/) {}
     virtual HandPair selectPair(const std::vector<RoundRecord>& history) = 0;
     virtual Hand selectWithdrawal(
         HandPair ownPair,

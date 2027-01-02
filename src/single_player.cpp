@@ -2,8 +2,8 @@
 
 namespace minusone {
 
-SinglePlayer::SinglePlayer(OpponentPolicy& opponent)
-    : opponent_(opponent) {
+SinglePlayer::SinglePlayer(OpponentPolicy& opponent, MatchMode mode)
+    : opponent_(opponent), match_(mode) {
     commitOpponentPair();
 }
 
@@ -31,16 +31,29 @@ bool SinglePlayer::selectHumanPair(HandPair pair) {
 }
 
 bool SinglePlayer::withdrawHuman(Hand hand) {
-    return match_.withdraw(Player::One, hand);
+    if (!match_.withdraw(Player::One, hand)) return false;
+    opponent_.observe(match_.history().back(), autoPair_, false);
+    return true;
 }
 
-bool SinglePlayer::handleHumanTimeout(std::mt19937& fallbackGenerator) {
+bool SinglePlayer::handleHumanTimeout(std::mt19937& fallbackGenerator, const Gesture* left,
+                                       const Gesture* right) {
+    if (match_.phase() == Phase::Selecting && (left || right)) {
+        std::uniform_int_distribution<int> pick(0, 2);
+        HandPair pair{left ? *left : static_cast<Gesture>(pick(fallbackGenerator)),
+                      right ? *right : static_cast<Gesture>(pick(fallbackGenerator))};
+        autoPair_ = !(left && right);
+        return selectHumanPair(pair);
+    }
     const auto before = match_.phase();
     if (!match_.handleTimeout(Player::One, fallbackGenerator)) {
         return false;
     }
     if (before == Phase::Selecting) {
+        autoPair_ = true;
         commitOpponentWithdrawal();
+    } else {
+        opponent_.observe(match_.history().back(), autoPair_, true);
     }
     return true;
 }
@@ -49,6 +62,7 @@ bool SinglePlayer::nextRound() {
     if (!match_.nextRound()) {
         return false;
     }
+    autoPair_ = false;
     commitOpponentPair();
     return true;
 }

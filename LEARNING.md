@@ -150,3 +150,6 @@ Seat ownership comes from the server's connection-to-room mapping. The host can 
 
 ### Private browser rooms
 A signaling service helps the two browsers find each other. After setup the WebRTC data channel carries match commands and snapshots. This keeps GitHub Pages static. The host browser runs the native engine in WebAssembly and receives the guest's choices, so friends must trust the host. Both web and dedicated sessions use the same room service. The guest adapter reverses seat order to present the local player first.
+
+### Browser room admission
+PeerJS signals an incoming offer before a usable WebRTC channel exists. A channel opening only tells us that bytes can flow. Godot must still process the join request and send a lobby. Keeping those events separate lets silent offers expire without claiming a seat and gives the guest a deadline even when the host stops rendering. The bridge tests use a simulated clock so timeout and retry races are reproducible.

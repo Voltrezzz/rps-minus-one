@@ -6,6 +6,10 @@ Players enter a display name and either create a room or join with its six-chara
 
 On [GitHub Pages](https://voltrezzz.github.io/rps-minus-one/) choose **Multiplayer**, type a name and select **Create room**. Share the six-character code with one friend. They open the same link, type their name and code, and select **Join room**. Leave both game tabs in the foreground during play. The host selects the mode and clicks **Start match**.
 
+Keep the host window visible while joining. If the host browser suspends the game, the guest may connect to WebRTC without receiving a lobby. After 15 seconds the guest can retry. A browser that cannot establish a transport times out after 25 seconds. If you refresh the guest page in the lobby, use the same code again. The host allows six seconds for the old tab to answer before releasing a stale seat. A suspended guest tab may lose its lobby seat during this check.
+
+Run `node --test tests/web_rooms_test.mjs` with Node 22 or newer to check the admission and timeout paths without using the public room directory.
+
 For web builds with an empty `multiplayer/server_url`, PeerJS Cloud connects the two browsers by room code. The game then exchanges JSON over an ordered WebRTC data channel. PeerJS uses its default STUN and TURN services for connectivity. Networks that block signaling or WebRTC may prevent joining. The host browser runs the C++ timed session. Use browser rooms with trusted friends because a modified host can inspect private inputs. A dedicated server can hold that authority independently.
 
 Both transports run the same room logic in `game/room_service.gd`. Each seat is bound to its connection. The service checks host permissions and revisions, reveals pairs only after both commitments, and publishes results after both final choices. The snapshots omit live chamber positions. Each client mirrors the shared snapshot so its own gestures and score appear first.

@@ -52,6 +52,7 @@ style = """
 """
 for script in ("peerjs.min.js", "rooms.js"):
     shutil.copyfile(Path(__file__).parent / "web" / script, site / script)
-    loader += f'<script src="{script}"></script>\n'
+    version = hashlib.sha256((site / script).read_bytes()).hexdigest()[:12]
+    loader += f'<script src="{script}?v={version}"></script>\n'
 html.write_text(page.replace(tag, loader + tag).replace("</head>", style + "</head>"))
 print(f"Godot side module: {len(raw):,} bytes to {len(packed):,} bytes")

@@ -155,3 +155,8 @@ The multiplayer lobby now uses a compact left-aligned panel with a six-character
 The Pages build bundles PeerJS 1.5.5. The creator runs the shared room service and C++ timed session in WebAssembly. Guests join over WebRTC using the six-character code. The optional headless server uses the same service. The host browser is trusted and must stay open.
 
 The dedicated two-client Classic integration and all six CTest suites passed. A Chromium transport test with local PeerServer and a loopback TCP TURN relay verified two-way packets, third-seat rejection and disconnect notification. The cloud workspace blocks public signaling and direct WebRTC UDP, so the public service requires verification on an external network.
+
+### Browser room join reliability
+The host now waits for a valid join before assigning the guest channel. Unanswered offers expire, a lobby retry checks for a stale guest, and active matches stay closed to replacements. The guest waits for lobby confirmation with a deadline. Repeated Join clicks no longer reset an attempt. Pages exports version the bridge scripts to avoid reusing an old connection handler.
+
+Nine Node regression tests and all six CTest suites passed. Separate Chromium contexts using a local PeerServer and TCP TURN relay verified abandoned offers, occupancy, tab closure and rejoin. Two exported game clients joined by lowercase code, changed to Classic and resolved rock against scissors at 1–0. HTTP logs confirmed the compressed engine download. Public PeerJS connectivity across separate networks remains unverified.

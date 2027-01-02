@@ -92,3 +92,5 @@ After reveal, tap the circular gesture with the up arrow or press A for left and
 
 ### Private multiplayer prototype
 The Godot client supports named two-seat lobbies, room codes, a numbered roster, and host-only rules and start in a compact left-aligned lobby. The headless server supports Normal, Classic and Quick. Both clients see a timed introduction from their seat and share the same prize outcome. Browser rooms use WebRTC with an optional dedicated WebSocket host described in [the multiplayer guide](docs/MULTIPLAYER.md).
+
+Browser lobbies now expire unfinished connections, check for stale guest tabs on rejoin and time out when the host does not answer. Rejoining is limited to the lobby.

@@ -273,7 +273,7 @@ func choose(action: String) -> void:
         leave_online()
         return
     if screen == "online_entry":
-        if action in ["create_online","join_online"]:
+        if action in ["create_online","join_online"] and online.status != "Connecting…":
             online.player_name = ui.controls.player_name.text
             online.room_code = ui.controls.room_code.text
             online.status = "Connecting…"

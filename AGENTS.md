@@ -40,3 +40,5 @@ For roulette changes, test both redirect paths and timeout at equality. Derive t
 Keep the illustrated manual synchronized with gameplay icons. For the opening and hospital sequence check audio offsets, skip, focus loss, replay and continuous wrist poses. Keep the native completed result unchanged during cinematic playback.
 
 Test both sides of the play-hand UI against the surviving gesture. Keep removal of blanks in TimedSession and verify repeated triples, interruptions, and cylinders with only a live round.
+
+For multiplayer changes, run the two-client test in both Classic and Shared as described in docs/MULTIPLAYER.md. Verify both local perspectives. Keep the shared live slot private to TimedSession and use public phases to animate the mediator.

@@ -153,3 +153,8 @@ A signaling service helps the two browsers find each other. After setup the WebR
 
 ### Browser room admission
 PeerJS signals an incoming offer before a usable WebRTC channel exists. A channel opening only tells us that bytes can flow. Godot must still process the join request and send a lobby. Keeping those events separate lets silent offers expire without claiming a seat and gives the guest a deadline even when the host stops rendering. The bridge tests use a simulated clock so timeout and retry races are reproducible.
+
+### Shared chamber and mirrored aiming
+A seat and a cylinder are separate identifiers. In Normal the losing seat selects a cylinder. In Shared both seats map to index zero for spending, availability and the draw penalty. Only one cylinder is processed per penalty. The public shooter field continues to identify the seat at risk. The client uses the mode to choose the visible weapon. Test this by alternating losers and forcing three draws before the first shot.
+
+The model barrel points down local negative Z and sits 8 cm above the grip. Align the bore with a target first, then subtract the rotated offset to place the grip. Transform the target into the standing character's coordinates before posing their hand. The presentation tests measure alignment from the muzzle in both local views.

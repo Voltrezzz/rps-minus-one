@@ -262,3 +262,6 @@ Use a separately hosted headless Godot process for room state and game timing. B
 
 ### Browser-hosted multiplayer
 Use PeerJS signaling and one reliable WebRTC data channel for private games on Pages. Reuse the same Godot room service and C++ match engine as the dedicated server. Verify the exported client with two browser contexts, including mode selection, hidden choices and scoring. Keep the dedicated transport available through the server URL setting.
+
+### Optional shared chamber
+Keep the mode selection in private lobbies and resolve all shots in TimedSession. Verify alternating losers, triple draws, both possible victims, rejection of redirects, one counter, and mirrored muzzle alignment. Retain independent cylinders and redirects in Normal.

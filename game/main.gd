@@ -70,8 +70,8 @@ func _process(delta: float) -> void:
     if screen == "online_intro":
         var t := clampf((online.duration+Time.get_ticks_msec()-online.intro_end)*.001,0,online.duration*.001)
         room.update_table(delta,"online_intro",view)
-        mediator.intro(room,t,online.seat)
-        ui.threat.text = "X    Which one of you wins gets $100,000." if t >= 5.0 and (profile.subtitles or profile.effects == 0) else ""
+        mediator.intro(room,t)
+        ui.threat.text = "ONE CYLINDER   /   X FIRES" if mode == "shared" else "WINNER TAKES $100,000"
         sound.advance(delta,t)
         return
     if screen == "online_payout":
@@ -209,7 +209,8 @@ func apply_settings() -> void:
 func refresh() -> void:
     sound.freeze(view.paused or (screen in ["intro","story","ending"] and not focused))
     room.reacting = screen == "play" and view.state.phase == "resolved" and not reactions.line.is_empty()
-    room.roulette = mode == "roulette" or screen == "menu"
+    room.shared = mode == "shared"
+    room.roulette = room.shared or mode == "roulette" or screen == "menu"
     ui.present(screen,view,draft,menu_index,profile,encounter.report(),memory.status,reactions.line)
     room.present(screen, view, draft)
     ui.online_panel(online)
@@ -382,7 +383,7 @@ func choose(action: String) -> void:
     elif screen == "play":
         if action == "pause":
             pause_match()
-        elif action == "redirect" and view.state.phase == "aim" and view.state.shooter == 0:
+        elif action == "redirect" and view.state.phase == "aim" and view.state.shooter == 0 and mode != "shared":
             send("redirect")
         elif view.state.phase == "selecting":
             if action == "lock" and not draft.has(""):
@@ -550,7 +551,7 @@ func process_rooms() -> void:
                     mediator = preload("res://mediator.gd").new()
                     room.add_child(mediator)
                     mediator.build(room)
-                mediator.actor.show()
+                mediator.reset(room,online.seat)
                 mediator.case_prop.hide()
                 room.end_story()
                 room.occupant.set_rival(true)

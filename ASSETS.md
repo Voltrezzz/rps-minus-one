@@ -93,3 +93,5 @@ The mediator reuses the project's X mask, coat and prop assets. The second seate
 
 ### Web networking
 PeerJS 1.5.5 from the npm package peerjs, distributed as the original minified browser bundle under the MIT license. The copyright and permission notice are included in docs/licenses/peerjs.txt and copied into the web export.
+
+The Shared update reuses the existing hand rigs, mask wound, droplet effects, heartbeat and clothing audio. The multiplayer opening no longer plays the spoken line or the injection animation. The standing arm rig and fall are procedural prototype animation. No new third-party assets were added.

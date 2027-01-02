@@ -29,8 +29,9 @@ TimedSession::TimedSession(OpponentPolicy& opponent, MatchMode mode,
     initializeCylinders(mode, fallbackSeed);
 }
 
-TimedSession::TimedSession(MatchMode mode, std::uint32_t fallbackSeed, Millis now)
-    : removals_(fallbackSeed ^ 0xa7e316c9U), onlineMatch_(mode), fallback_(fallbackSeed),
+TimedSession::TimedSession(MatchMode mode, std::uint32_t fallbackSeed, Millis now, bool sharedCylinder)
+    : shared_(sharedCylinder && mode == MatchMode::Roulette),
+      removals_(fallbackSeed ^ 0xa7e316c9U), onlineMatch_(mode), fallback_(fallbackSeed),
       deadline_(now + duration(stage_)) {
     initializeCylinders(mode, fallbackSeed);
 }
@@ -46,6 +47,11 @@ void TimedSession::initializeCylinders(MatchMode mode, std::uint32_t fallbackSee
 
 TimedSession::Millis TimedSession::stageDuration() const noexcept {
     if (stage_ == Stage::Resolved && streak_ == 3) return 3000;
+    if (online()) {
+        if (stage_ == Stage::Aim) return shared_ ? 950 : 1600;
+        if (stage_ == Stage::Redirect) return 420;
+        if (stage_ == Stage::Retaliate) return 530;
+    }
     return duration(stage_);
 }
 
@@ -65,7 +71,7 @@ void TimedSession::resolveStreak() {
     streak_ = draw ? streak_ % 3 + 1 : 0;
     if (streak_ != 3) return;
 
-    for (unsigned i = 0; i < 2; ++i) {
+    for (unsigned i = 0; i < (shared_ ? 1u : 2u); ++i) {
         const unsigned blanks = 5 - spent_[i];
         if (blanks == 0) continue;
         // Pick uniformly among blanks, excluding the live slot. Removing
@@ -135,8 +141,10 @@ void TimedSession::poll(Millis now) {
             enter(match().phase() == Phase::MatchComplete ? Stage::Complete : Stage::Transition, now);
             break;
         case Stage::Aim:
-        case Stage::Redirect:
-            if (++spent_[shooter_] == liveAt_[shooter_]) {
+        case Stage::Redirect: {
+            // shooter_ identifies the seat at risk even when X owns the weapon.
+            const int cylinder = shared_ ? 0 : shooter_;
+            if (++spent_[cylinder] == liveAt_[cylinder]) {
                 mediatorHit_ = online() && redirected_;
                 victim_ = mediatorHit_ ? -1 : (redirected_ ? 1 : shooter_);
                 enter(Stage::Impact, now);
@@ -144,6 +152,7 @@ void TimedSession::poll(Millis now) {
                 enter(redirected_ ? Stage::Retaliate : Stage::Blank, now);
             }
             break;
+        }
         case Stage::Retaliate:
             // The concealed weapon is separate from both cylinders.
             victim_ = online() ? shooter_ : 0;
@@ -242,7 +251,7 @@ bool TimedSession::applyOnline(Player player, TimedCommand command, std::int64_t
     if (revision != revision_) return false;
     using Action = TimedCommand::Action;
     const auto seat = static_cast<unsigned>(player);
-    if (stage_ == Stage::Aim && command.action == Action::Redirect &&
+    if (!shared_ && stage_ == Stage::Aim && command.action == Action::Redirect &&
         shooter_ == static_cast<int>(seat)) {
         redirected_ = true;
         enter(Stage::Redirect, now);

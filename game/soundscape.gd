@@ -142,12 +142,8 @@ func enter(stage: String, state = null, roulette := false, reaction := false) ->
                 sources[key].stop()
     match stage:
         "online_intro":
-            var side := Vector3(.7,.45,-.3)
-            schedule(.47,"chair","cloth",side,.76,.84)
-            schedule(1.41,"table","fingers",side,.71,.86)
-            schedule(3.0,"chair","cloth",side,.65,.70)
-            schedule(4.01,"table","fingers",side,.71,.90)
-            schedule(5.06,"voice","mediator",side,.95)
+            schedule(.03,"near","heartbeat",NEAR,.82)
+            schedule(.28,"chair","cloth",CHAIR,.53)
         "ending":
             var bedside := Vector3(9,.69,-.53)
             schedule(.51,"chair","chair",bedside,.44,.71)
@@ -189,9 +185,9 @@ func enter(stage: String, state = null, roulette := false, reaction := false) ->
                 if state.get("drawStreak",0) == 3:
                     if state.removed[0]:
                         schedule(.38,"near","counter",NEAR,.85)
-                    if state.removed[1]:
+                    if state.removed[1] and state.mode != "shared":
                         schedule(.76,"far","counter",FAR,.85)
-            elif state.mode == "roulette":
+            elif state.mode in ["roulette","shared"]:
                 schedule(0,"table","wood",CLOCK,.62,.77)
             else:
                 schedule(0,"table","counter",BOARD,.93)
@@ -201,6 +197,10 @@ func enter(stage: String, state = null, roulette := false, reaction := false) ->
             schedule(0,"near","cloth",NEAR,.7)
         "retaliate":
             schedule(0,"prop","blank",NEAR,.84)
+            if state.get("online",false):
+                schedule(.12,"far","cloth",FAR,.8)
+                schedule(.27,"prop","aim",FAR,.85)
+                return
             schedule(.32,"chair","chair",CHAIR,.86,.82)
             schedule(.76,"far","cloth",FAR,.9)
             schedule(1.26,"prop","aim",FAR,.85)

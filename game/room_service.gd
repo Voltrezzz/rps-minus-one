@@ -3,10 +3,10 @@ extends RefCounted
 signal outbound(recipient, message: Dictionary)
 signal closed(recipient)
 
-const INTRO_MS := 9300
+const INTRO_MS := 2100
 const SYNC_MS := 500
 const ROOM_TTL_MS := 900000
-const MODES := ["roulette", "standard", "quick"]
+const MODES := ["roulette", "standard", "quick", "shared"]
 const ALPHABET := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 var peers: Dictionary = {}
 var rooms: Dictionary = {}

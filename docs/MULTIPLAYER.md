@@ -1,6 +1,6 @@
 # Private multiplayer
 
-Players enter a display name and either create a room or join with its six-character code. The compact lobby lists the host as player one and the guest as player two. The host selects Normal, Classic, or Quick under Match settings and can start once the second seat is filled. The guest sees the selected mode. The prize shown in the briefcase is fictional.
+Players enter a display name and either create a room or join with its six-character code. The compact lobby lists the host as player one and the guest as player two. The host selects Normal, Classic, Quick, or Shared under Match settings and can start once the second seat is filled. The guest sees the selected mode. The prize shown in the briefcase is fictional.
 
 ## Browser rooms
 
@@ -14,7 +14,15 @@ For web builds with an empty `multiplayer/server_url`, PeerJS Cloud connects the
 
 Both transports run the same room logic in `game/room_service.gd`. Each seat is bound to its connection. The service checks host permissions and revisions, reveals pairs only after both commitments, and publishes results after both final choices. The snapshots omit live chamber positions. Each client mirrors the shared snapshot so its own gestures and score appear first.
 
-Normal uses the same draw penalties and chamber counts as offline play. In multiplayer either player can redirect on their own turn. A live redirect splits the prize equally. A blank redirect ends with the other player receiving the full prize. A disconnect during active play closes the room in this first version. There is no reconnect or host migration.
+## Multiplayer modes
+
+The host chooses the mode before starting. A 2.1-second wake-up precedes the first selection clock. X stands halfway between the seats, outside the edge of the table.
+
+**Shared** gives X a single six-chamber revolver with one live round. X fires at the loser of each decisive round. A blank lets both players continue. The next loss advances the same cylinder, even if the loser changes. Three consecutive draws remove one remaining blank, if available. Only X holds the gun, so players cannot redirect. The survivor receives the full fictional prize.
+
+**Classic** is first to five points. **Quick** is first to three.
+
+**Normal** remains the default. It uses the same draw penalties and chamber counts as offline play. The loser has 1.6 seconds to press F or click the ring to turn on X. A live redirect splits the prize equally. A blank redirect ends with the other player receiving the full prize. A disconnect during active play closes the room in this first version. There is no reconnect or host migration.
 
 ## Dedicated server test
 
@@ -29,6 +37,8 @@ It listens on loopback port 8787. Start two desktop clients with `godot --path g
 ```bash
 godot --headless --path game --script "$PWD/tests/godot/online_test.gd"
 ```
+
+Append `-- shared` to the integration command for a full Shared match. The default test plays Classic.
 
 ## Optional dedicated hosting
 

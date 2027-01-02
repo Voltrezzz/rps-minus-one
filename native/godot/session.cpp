@@ -427,9 +427,9 @@ void MinusOneOnlineMatch::_bind_methods() {
 }
 
 void MinusOneOnlineMatch::start(const String& mode) {
-    const auto rules = mode == "roulette" ? MatchMode::Roulette :
+    const auto rules = (mode == "roulette" || mode == "shared") ? MatchMode::Roulette :
                        mode == "quick" ? MatchMode::Quick : MatchMode::Standard;
-    session_ = std::make_unique<TimedSession>(rules, std::random_device{}(), monotonic_ms());
+    session_ = std::make_unique<TimedSession>(rules, std::random_device{}(), monotonic_ms(), mode == "shared");
 }
 
 bool MinusOneOnlineMatch::play(int seat, const Dictionary& request) {
@@ -459,6 +459,7 @@ Dictionary MinusOneOnlineMatch::snapshot() {
     const auto now = monotonic_ms();
     session_->poll(now);
     Dictionary state = public_state(session_->match(), session_.get());
+    if (session_->sharedCylinder()) state["mode"] = "shared";
     state["mediatorHit"] = session_->mediatorHit();
     state["online"] = true;
     if (session_->stage() == Stage::Complete && session_->mediatorHit()) state["winner"] = "split";

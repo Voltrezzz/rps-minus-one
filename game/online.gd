@@ -1,6 +1,6 @@
 extends RefCounted
 
-const MODES := ["roulette","standard","quick"]
+const MODES := ["roulette","standard","quick","shared"]
 const PeerRoom = preload("res://peer_room.gd")
 var browser_room: PeerRoom
 var socket: WebSocketPeer

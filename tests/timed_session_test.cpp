@@ -287,6 +287,52 @@ void test_finish() {
         check(!s.apply(choose, s.revision(), now + 100000), "no post-match commands");
     }
 }
+void test_shared_cylinder() {
+    bool bothVictims[2]{};
+    for (unsigned seed = 0; seed < 64; ++seed) {
+        TimedSession s(MatchMode::Roulette, seed, 0, true);
+        TimedSession::Millis now = 0;
+        auto advance = [&]() { now += s.remaining(now); s.poll(now); };
+        auto play = [&](Player seat, TimedCommand command) {
+            return s.applyOnline(seat, command, s.revision(), now);
+        };
+        auto round = [&](Gesture first, Gesture second) {
+            check(play(Player::One, {Action::Select,{first,first}}), "shared first pair");
+            check(play(Player::Two, {Action::Select,{second,second}}), "shared second pair");
+            advance();
+            check(play(Player::One, withdraw) && play(Player::Two, withdraw), "shared withdrawals");
+            advance();
+            check(s.stage() == Stage::Resolved, "shared result");
+            advance();
+        };
+        for (int draw = 0; draw < 3; ++draw) {
+            round(Gesture::Paper,Gesture::Paper);
+            check(s.stage() == Stage::Transition,"shared draw skips shot");
+            advance();
+        }
+        for (unsigned left = 5; left > 0; --left) {
+            check(s.remainingChambers(Player::One) == left &&
+                  s.remainingChambers(Player::Two) == left, "one shared counter");
+            const int loser = left % 2;
+            round(loser ? Gesture::Paper : Gesture::Rock,loser ? Gesture::Rock : Gesture::Paper);
+            check(s.stage() == Stage::Aim && s.shooter() == loser,"mediator targets loser");
+            check(!play(static_cast<Player>(loser), {Action::Redirect}), "no shared redirect");
+            advance();
+            if (s.stage() == Stage::Impact) {
+                check(s.victim() == loser && !s.mediatorHit(), "shared live hits loser");
+                bothVictims[loser] = true;
+                advance();
+                break;
+            }
+            check(s.stage() == Stage::Blank && s.victim() == -1, "shared blank survives");
+            advance();
+            advance();
+        }
+        check(s.stage() == Stage::Complete,"shared live cannot be skipped");
+    }
+    check(bothVictims[0] && bothVictims[1],"both seats at risk");
+}
+
 void test_online() {
     constexpr auto One = Player::One;
     constexpr auto Two = Player::Two;
@@ -346,5 +392,6 @@ int main() {
     test_roulette();
     test_redirect();
     test_online();
+    test_shared_cylinder();
     std::cout << "Passed " << checks << " timed session checks.\n";
 }

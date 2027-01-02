@@ -42,6 +42,55 @@ func patterns() -> void:
     check(streak.pair_run == 2 and streak.side_run == 4 and "right" in streak.line,"Independent evidence")
 
 
+func aimed_at(gun: Node3D, point: Vector3) -> bool:
+    var muzzle := gun.to_global(Vector3(0,.08,-.262))
+    return (-gun.global_basis.z).dot(muzzle.direction_to(point)) > .9999
+
+
+func multiplayer_poses(room) -> void:
+    var mediator = preload("res://mediator.gd").new()
+    room.add_child(mediator)
+    mediator.build(room)
+    room.roulette = true
+    for seat in 2:
+        mediator.reset(room,seat)
+        mediator.intro(room,.55)
+        var center: Vector3 = mediator.actor.to_global(mediator.HIP)
+        check(absf(center.x) > 1.18 and absf(center.z) < .001,"Referee clears table at midpoint")
+        check(not room.injector.visible,"No injection in online intro")
+        for target in 2:
+            var session = MinusOneOnlineMatch.new()
+            session.start("shared")
+            var sample = session.snapshot()
+            var state = sample.state
+            state.shooter = target
+            state.phase = "aim"
+            sample.remainingMs = 0
+            room.shared = true
+            room.present("play",sample,[])
+            room.update_table(.1,"play",sample)
+            mediator.during_match(room,state,1.)
+            var goal := Vector3(0,.71,1.4) if target == 0 else Vector3(0,.56,-1.015)
+            check(aimed_at(mediator.prop,goal),"Referee aims at losing seat")
+            check(not room.guns[0].visible and not room.guns[1].visible,"Shared hides personal weapons")
+            room.shared = false
+            state.mode = "roulette"
+            state.phase = "redirect"
+            state.redirected = true
+            room.present("play",sample,[])
+            for progress in [.5,1.]:
+                sample.remainingMs = sample.durationMs*(1-progress)
+                room.update_table(.1,"play",sample)
+                mediator.during_match(room,state,progress)
+            check(aimed_at(room.guns[target],mediator.wound.global_position),"Redirect lines up with X")
+            state.phase = "impact"
+            state.mediatorHit = true
+            mediator.during_match(room,state,.6)
+            check(room.stream.visible and mediator.wound.visible and mediator.actor.head.global_position.y < 0,
+                "Mediator falls below tabletop on a live redirect")
+    mediator.free()
+
+
 func run() -> void:
     patterns()
     var app = load("res://main.tscn").instantiate()
@@ -204,5 +253,6 @@ func run() -> void:
     check(sound.sources.near.stream == sound.CUES.swish and room.lens.get_shader_parameter("trauma") > 0,"Cut and fade")
     app.choose("skip")
     check(app.screen == "complete" and not room.ward.visible,"Return to results")
+    multiplayer_poses(room)
     print("PRESENTATION_CHECKS ",checks)
     quit(1 if failed else 0)

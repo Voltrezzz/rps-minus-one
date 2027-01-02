@@ -57,18 +57,26 @@ func run() -> void:
     guest.online.send({"action":"start"})
     await create_timer(.2).timeout
     check(host.screen == "online_lobby","Guest start rejected by server.")
-    host.ui.controls.online_mode_standard.pressed.emit()
+    var shared := "shared" in OS.get_cmdline_user_args()
+    check(host.online.lobby.mode == "roulette","Normal stays the default.")
+    var mode := "shared" if shared else "standard"
+    host.ui.controls["online_mode_"+mode].pressed.emit()
     await create_timer(.25).timeout
-    check(guest.online.lobby.mode == "standard","Rules synchronized.")
+    check(guest.online.lobby.mode == mode,"Rules synchronized.")
     host.choose("online_start")
     if not await wait_for(guest,"online_intro",4000) or not await wait_for(host,"selecting",10000):
         quit(1)
         return
     check(host.online.seat == 0 and guest.online.seat == 1,"Opposite perspectives.")
-    for round_index in 5:
-        if not await wait_for(host,"selecting",5000):
+    check(not host.room.injector.visible and not guest.room.injector.visible,"No multiplayer injection.")
+    for round_index in (6 if shared else 5):
+        if not await wait_for(host,"selecting",6500) or not await wait_for(guest,"selecting",2000):
             break
         check(host.view.state.pairs == null and guest.view.state.pairs == null,"Selections hidden.")
+        if shared:
+            print("Shared round ",round_index+1," host ",host.ui.chambers," guest ",guest.ui.chambers)
+            check(host.ui.chambers == [6-round_index] and guest.ui.chambers == host.ui.chambers,"One shared counter.")
+            check(not host.room.guns[0].visible and not guest.room.guns[1].visible,"Only X holds a weapon.")
         host.choose("pick0")
         host.choose("pick3")
         host.choose("lock")
@@ -78,15 +86,24 @@ func run() -> void:
         guest.choose("pick2")
         guest.choose("pick5")
         guest.choose("lock")
-        if not await wait_for(host,"withdrawing",5000):
+        if not await wait_for(host,"withdrawing",5000) or not await wait_for(guest,"withdrawing",1000):
             break
         check(host.view.state.pairs[0] == ["rock","rock"] and guest.view.state.pairs[0] == ["scissors","scissors"],"Local hands first.")
         host.choose("left")
         guest.choose("right")
-        if not await wait_for(host,"resolved",4000):
+        if not await wait_for(host,"resolved",4000) or not await wait_for(guest,"resolved",1000):
             break
         check(host.view.state.result.outcome == "win" and guest.view.state.result.outcome == "loss","Mirrored winner.")
-    if await wait_for(host,"online_result",8500):
+        if shared:
+            if not await wait_for(guest,"aim",3500) or not await wait_for(host,"aim",1000):
+                break
+            check(host.view.state.shooter == 1 and guest.view.state.shooter == 0,"Shared target mirrored.")
+            check(not guest.ui.controls.has("redirect"),"No redirect when X fires.")
+            await create_timer(1.1).timeout
+            if guest.view.state.phase == "impact":
+                break
+            check(guest.view.state.phase == "blank","Blank lets both players continue.")
+    if await wait_for(host,"online_result",9000) and await wait_for(guest,"online_result",2000):
         check(host.view.state.winner == "you" and guest.view.state.winner == "opponent","Shared prize result.")
     if not failed:
         print("ONLINE_MATCH_COMPLETE")

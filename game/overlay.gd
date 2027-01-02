@@ -11,7 +11,7 @@ const GESTURES := ["ROCK", "PAPER", "SCISSORS"]
 const HORROR = preload("res://fonts/DejaVuSerif.ttf")
 const LOBBY_LEFT := 80
 const LOBBY_WIDTH := 352
-const LOBBY_MODES := {"roulette":"Normal","standard":"Classic","quick":"Quick"}
+const LOBBY_MODES := {"roulette":"Normal","standard":"Classic","quick":"Quick","shared":"Shared"}
 
 const GestureButton = preload("res://gesture_button.gd")
 var chambers := []
@@ -313,10 +313,11 @@ func play_controls(s: Dictionary, reduced: bool) -> void:
     var online_match: bool = s.get("online",false)
     var menu_action := "leave_online" if online_match else "pause"
     var menu_text := "ESC   Leave room" if online_match else "ESC   Pause"
-    if s.mode == "roulette":
-        chambers = s.chambers
-        for i in 2:
-            caption(("YOU" if i==0 else "THEM")+"   %d / 6" % chambers[i],
+    if s.mode in ["roulette","shared"]:
+        chambers = [int(s.chambers[0])] if s.mode == "shared" else s.chambers
+        for i in chambers.size():
+            var label := "SHARED" if s.mode == "shared" else ("YOU" if i==0 else "THEM")
+            caption(label+"   %d / 6" % chambers[i],
                 Rect2(110+1013*i,22,160,30),18,BONE,false,HORIZONTAL_ALIGNMENT_LEFT)
             caption("1 LIVE",Rect2(110+1013*i,47,126,20),13,Color("efae6e"),false,HORIZONTAL_ALIGNMENT_LEFT)
         button(menu_action,menu_text,Rect2(1045,103,194,36))
@@ -332,7 +333,9 @@ func play_controls(s: Dictionary, reduced: bool) -> void:
         return
     match s.phase:
         "aim":
-            if s.shooter == 0:
+            if s.mode == "shared":
+                caption("X TARGETS YOU" if s.shooter == 0 else "X TARGETS THEM",Rect2(0,621,1280,65),34,BONE,true)
+            elif s.shooter == 0:
                 var turn = preload("res://turn_button.gd").new()
                 turn.size = Vector2(100,100)
                 turn.position = Vector2(590,488)
@@ -398,7 +401,9 @@ func play_controls(s: Dictionary, reduced: bool) -> void:
             var result: Dictionary = s.result
             if s.get("drawStreak",0) == 3:
                 var loss := "NO BLANKS LEFT"
-                if s.removed[0] and s.removed[1]:
+                if s.mode == "shared" and s.removed[0]:
+                    loss = "ONE BLANK REMOVED FROM THE SHARED CYLINDER"
+                elif s.removed[0] and s.removed[1]:
                     loss = "ONE BLANK REMOVED FROM EACH CYLINDER"
                 elif s.removed[0] or s.removed[1]:
                     loss = "ONE BLANK REMOVED FROM "+("YOUR CYLINDER" if s.removed[0] else "THEIR CYLINDER")
@@ -576,6 +581,8 @@ func show_lobby(lobby: Dictionary, status: String) -> void:
     else:
         caption(LOBBY_MODES[lobby.mode],Rect2(left,275,width,40),19,MUTED,false,align)
 
+    if lobby.mode == "shared":
+        caption("One cylinder. X fires at the loser.",Rect2(left,318,440,27),15,MUTED,false,align)
     for index in 2:
         var row := 351+index*39
         var occupied: bool = index < lobby.names.size()

@@ -13,6 +13,9 @@ var right_grip := 0.0
 const CONSEQUENCE := ["aim","redirect","retaliate","blank","impact"]
 var sleeves := []
 var board := Node3D.new()
+var shared := false
+var mediator_target := Vector3.ZERO
+var redirect_origin := Transform3D.IDENTITY
 var roulette := true
 var dragging := false
 var can_look := false
@@ -165,7 +168,7 @@ func countdown() -> void:
 
 
 func present(screen: String, view: Dictionary, _draft: Array) -> void:
-    if screen in ["play","ready","intro"]:
+    if screen in ["play","ready","intro","online_intro"]:
         # A skipped intro must immediately land on the readable playing view.
         intro_mix = 0.0
     if screen != "play":
@@ -183,6 +186,7 @@ func present(screen: String, view: Dictionary, _draft: Array) -> void:
         spare.hide()
     elif s.phase == "redirect" and not diverted:
         diverted = not s.get("online",false) or s.shooter == 0
+        redirect_origin = guns[int(s.shooter)].transform
         lift_origin = guns[0].transform
         grip_start = right_grip
     rope.visible = roulette and screen != "menu"
@@ -192,7 +196,7 @@ func present(screen: String, view: Dictionary, _draft: Array) -> void:
         stream.hide()
     board.visible = not roulette
     for i in 2:
-        guns[i].visible = roulette
+        guns[i].visible = roulette and not shared
         var value: int = 0 if s == null else (s.score.you if i == 0 else s.score.opponent)
         scores[i].text = str(value)
         scores[i].pixel_size = minf(0.17,0.29 / scores[i].text.length()) / 80
@@ -275,6 +279,7 @@ func update_table(delta: float, screen: String, view: Dictionary) -> void:
     var phase: String = view.state.phase if screen == "play" else ""
     var t := 1.0 - float(view.remainingMs)/maxf(1.0,view.durationMs)
     var shooter: int = view.state.get("shooter",-1) if view.state != null else -1
+    var online_turn: bool = phase in ["redirect","impact","retaliate"] and view.state.get("online",false) and view.state.get("redirected",false)
     var secret: bool = phase == "impact" and diverted and view.state.victim == 1 and not view.state.get("online",false)
     wound.visible = secret
     stream.visible = secret
@@ -286,7 +291,11 @@ func update_table(delta: float, screen: String, view: Dictionary) -> void:
         impact = 0
         fallen = 0
     lens.set_shader_parameter("trauma",impact)
-    lens.set_shader_parameter("fade",smoothstep(.72 if secret else .28,.99,t) if phase == "impact" else (1.0 if screen == "complete" and roulette else 0.0))
+    var hold_impact: bool = secret or (online_turn and view.state.mediatorHit)
+    var fade := 1.0 if screen == "complete" and roulette else 0.0
+    if phase == "impact":
+        fade = smoothstep(.72 if hold_impact else .28,.99,t)
+    lens.set_shader_parameter("fade",fade)
     place_camera(screen,delta)
     if secret and not reduced:
         var push := smoothstep(0,.41,t)
@@ -339,9 +348,33 @@ func update_table(delta: float, screen: String, view: Dictionary) -> void:
         spare.rotation = Vector3(.114+kick,-PI+.10,0)
         occupant.head.rotation.x += .34*sin(PI*reach)
     for i in 2:
-        pose_gun(i,screen,phase,t,shooter)
+        if online_turn and i == (shooter if shooter >= 0 else int(view.state.victim)):
+            pose_redirect(i,phase,t)
+        elif not shared:
+            pose_gun(i,screen,phase,t,shooter)
     for i in 4:
         pose_hand(i,screen,phase,t,view.state,shooter,delta)
+
+
+# The barrel runs along -Z, 80 mm above the grip. Aim the bore, not the handle.
+func sight_line(origin: Vector3, target: Vector3) -> Transform3D:
+    var basis := Basis.looking_at(origin.direction_to(target),Vector3.UP)
+    return Transform3D(basis,origin-basis.y*.08)
+
+
+func pose_redirect(i: int, phase: String, t: float) -> void:
+    var near := i == 0
+    var origin := Vector3(.29,.54,.80) if near else Vector3(-.23,.49,-.53)
+    if mediator_target.x < 0:
+        origin.x -= .25
+    var sight := sight_line(origin,mediator_target)
+    var turn := smoothstep(0,.78,t) if phase == "redirect" else 1.0
+    var gun = guns[i]
+    gun.transform = redirect_origin.interpolate_with(sight,turn)
+    if phase != "redirect":
+        var kick := sin(PI*minf(1,t*8))
+        gun.translate_object_local(Vector3(0,.018,.056)*kick)
+        gun.rotate_object_local(Vector3.RIGHT,.13*kick)
 
 
 func pose_gun(i: int, screen: String, phase: String, t: float, shooter: int) -> void:
@@ -423,9 +456,11 @@ func pose_hand(i: int, screen: String, phase: String, t: float, state, shooter: 
     var elbow := Vector3(side*.41,.075,1.20) if own else occupant.transform * Vector3(side*.394,.083,-.87)
     var grab := 0.0
     var using_spare: bool = not own and diverted and state != null and not state.get("online",false) and (phase == "retaliate" or (phase == "impact" and shooter == 1))
-    if i%2 == 1 and roulette:
+    if i%2 == 1 and roulette and not shared:
         if screen == "intro":
             grab = 1.0-smoothstep(1.76,2.18,setup_time-(1.22 if own else 1.35))
+        elif state != null and state.get("online",false) and state.get("redirected",false) and actor == (shooter if shooter >= 0 else state.victim):
+            grab = 1.0
         elif diverted and own and phase in ["redirect","retaliate","impact"]:
             grab = lerpf(grip_start,1.0,smoothstep(0,.24,t)) if phase == "redirect" else 1.0
         elif using_spare:
